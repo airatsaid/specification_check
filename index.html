@@ -951,41 +951,12 @@
         const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: null });
         if (!rawRows || rawRows.length < 3) continue;
 
-        // Позиции в исходном справочнике начинаются с 3-й строки Excel (индекс 2)
+        // Стандартный формат справочника: строки 1-2 (индексы 0-1) — шапка, позиции начинаются с 3-й строки (индекс 2)
+        // Столбцы (0..8): 0 Код МДМ, 1 Наименование МДМ, 2 Ед. измер., 3 Код номенклатуры (ФГИС),
+        // 4 Наименование ФГИС, 5 Ед. измер., 6 Коэф. перевода (МДМ -> ФГИС), 7 Дата начала, 8 Дата окончания
         const startIdx = 2;
-        let mdmCol = 0;
-
-        // Определяем столбец кода МДМ по первым строкам данных (начиная с 3-й строки) или по шапке
-        let foundCol = false;
-        for (let i = startIdx; i < Math.min(startIdx + 10, rawRows.length); i++) {
-          const r = rawRows[i] || [];
-          for (let c = 0; c < Math.min(4, r.length); c++) {
-            const candidate = normMdm(r[c]);
-            if (candidate && /^\d{6,14}$/.test(candidate)) {
-              mdmCol = c;
-              foundCol = true;
-              break;
-            }
-          }
-          if (foundCol) break;
-        }
-
-        if (!foundCol) {
-          for (let h = 0; h < startIdx; h++) {
-            const hr = rawRows[h] || [];
-            for (let c = 0; c < Math.min(5, hr.length); c++) {
-              const cellText = String(hr[c] || '').toLowerCase();
-              if (cellText.includes('мдм') || cellText.includes('код')) {
-                mdmCol = c;
-                foundCol = true;
-                break;
-              }
-            }
-            if (foundCol) break;
-          }
-        }
-
-        const fsbcCol = mdmCol + 3;
+        const mdmCol = 0;
+        const fsbcCol = 3;
         const parsed = [];
 
         for (let i = startIdx; i < rawRows.length; i++) {
@@ -997,6 +968,7 @@
           const fsbcRaw = r[fsbcCol] !== null && r[fsbcCol] !== undefined ? String(r[fsbcCol]).trim() : '';
           parsed.push({
             mdm,
+            mdmName: r[mdmCol + 1] !== null && r[mdmCol + 1] !== undefined ? String(r[mdmCol + 1]).trim() : '',
             unitMdm: r[mdmCol + 2] !== null && r[mdmCol + 2] !== undefined ? String(r[mdmCol + 2]).trim() : '',
             fsbcCode: fsbcRaw,
             fsbcCore: stripFsbcPrefix(fsbcRaw),
