@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Проверка спецификаций по справочнику МДМ ↔ ФСБЦ</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1b365d;
+      --primary-hover: #254b80;
+      --primary-soft: rgba(27, 54, 93, 0.08);
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --info-bg: #eff6ff;
+      --info-text: #1e40af;
+      --info-border: #bfdbfe;
+      --purple-bg: #f5f3ff;
+      --purple-text: #5b21b6;
+      --purple-border: #ddd6fe;
+      --ok-bg: #f0fdf4;
+      --ok-text: #166534;
+      --ok-border: #bbf7d0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --danger-bg: rgba(153, 27, 27, 0.25);
+      --danger-text: #fca5a5;
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --warn-bg: rgba(146, 64, 14, 0.25);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --info-bg: rgba(30, 64, 175, 0.28);
+      --info-text: #93c5fd;
+      --info-border: rgba(96, 165, 250, 0.35);
+      --purple-bg: rgba(91, 33, 182, 0.28);
+      --purple-text: #c4b5fd;
+      --purple-border: rgba(167, 139, 250, 0.35);
+      --ok-bg: rgba(22, 101, 52, 0.25);
+      --ok-text: #86efac;
+      --ok-border: rgba(74, 222, 128, 0.35);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .header-title p { font-size: 12.5px; color: var(--muted); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .date-box input[type="date"] {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    button.btn-accent {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    button.btn-accent:hover:not(:disabled) { filter: brightness(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title { font-size: 14px; font-weight: 700; }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+
+    .ref-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ref-meta strong { color: var(--text); }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px 16px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone p { font-size: 13px; color: var(--muted); }
+    .dropzone strong { color: var(--primary); }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      min-width: 260px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 68vh;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--primary-soft); }
+
+    .group-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .g-replace { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .g-fill { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .g-remove { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-border); }
+    .g-attrs { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .muted { color: var(--muted); }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13.5px; }
+    .diag-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1>Проверка спецификаций по справочнику МДМ ↔ ФСБЦ</h1>
+        <p>Приоритет кода ФСБЦ (без префикса «ФСБЦ-»), мягкое сравнение атрибутов, учет сроков действия и выгрузка в Excel</p>
+      </div>
+      <div class="header-controls">
+        <div class="date-box" title="Контрольная дата для проверки срока действия позиций справочника">
+          <span>Контрольная дата:</span>
+          <input type="date" id="controlDateInput" />
+        </div>
+        <button id="exportReportBtn" class="btn-primary" disabled>Отчет отклонений (.xlsx)</button>
+        <button id="exportMarkedSpecBtn" class="btn-accent" disabled>Исходная СО с подсветкой (.xlsx)</button>
+        <button id="themeBtn" title="Переключить тему">Темная тема</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">1. Справочник соответствий (отдельный файл)</span>
+          <span id="refBadge" class="badge warn">Не загружен</span>
+        </div>
+        <div class="ref-meta" id="refMeta">
+          <div>Загрузите файл справочника (<strong>Справочник соответствий ФГИС и МДМ.xlsx</strong>). Он сохранится в браузере (IndexedDB) и будет подхватываться автоматически.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="file" id="refFileInput" accept=".xlsx,.xls" style="display:none;" />
+          <button id="uploadRefBtn">Загрузить / обновить справочник (.xlsx)</button>
+          <button id="autoFetchRefBtn" title="Попробовать загрузить spravochnik.xlsx из папки рядом с HTML">Подтянуть из папки</button>
+          <button id="clearRefBtn" disabled>Очистить базу</button>
+        </div>
+        <div id="refDiagNote" class="diag-note"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">2. Спецификация проекта для проверки</span>
+          <span id="specBadge" class="badge">Ожидание файла</span>
+        </div>
+        <div class="dropzone" id="specDropzone">
+          <input type="file" id="specFileInput" accept=".xlsx,.xls" style="display:none;" />
+          <p>Перетащите файл спецификации <strong>.xlsx</strong> сюда или <strong>нажмите для выбора</strong></p>
+          <p id="specFileName" class="muted" style="margin-top:6px;">Файл не выбран</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="summaryCard" style="display:none;">
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="label">Строк с кодом МДМ проверено</div>
+          <div class="val" id="kpiChecked">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Корректных (совпали / норма)</div>
+          <div class="val" id="kpiOk" style="color: var(--ok-text);">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Выявлено отклонений</div>
+          <div class="val" id="kpiIssues" style="color: var(--danger-text);">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Замена / Заполнить / Убрать</div>
+          <div class="val" id="kpiCodes" style="font-size:17px; padding-top:4px;">0 / 0 / 0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Корректировка атрибутов</div>
+          <div class="val" id="kpiAttrs" style="color: var(--info-text);">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="resultsCard" style="display:none;">
+      <div class="toolbar">
+        <div class="filter-pills" id="filterPills">
+          <button class="pill active" data-group="ALL">Все отклонения (0)</button>
+          <button class="pill" data-group="REPLACE_CODE">Замена кода ФСБЦ (0)</button>
+          <button class="pill" data-group="FILL_FSBC">Заполнить ФСБЦ (0)</button>
+          <button class="pill" data-group="REMOVE_FSBC">Убрать/заменить ФСБЦ (0)</button>
+          <button class="pill" data-group="ATTRS">Корректировка атрибутов (0)</button>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="Поиск по коду МДМ, ФСБЦ, наименованию..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Группа</th>
+              <th>Строка</th>
+              <th>Поз.</th>
+              <th>Код МДМ</th>
+              <th>Наименование (спец.)</th>
+              <th>Код ФСБЦ (спец. → справ.)</th>
+              <th>Ед. изм. / Кпер (спец. → справ.)</th>
+              <th>Что не совпадает</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById('themeBtn');
+    const savedTheme = localStorage.getItem('fsbc_checker_theme_final') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    themeBtn.textContent = savedTheme === 'dark' ? 'Светлая тема' : 'Темная тема';
+
+    themeBtn.addEventListener('click', () => {
+      const curr = document.documentElement.getAttribute('data-theme');
+      const next = curr === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('fsbc_checker_theme_final', next);
+      themeBtn.textContent = next === 'dark' ? 'Светлая тема' : 'Темная тема';
+    });
+
+    const dateInput = document.getElementById('controlDateInput');
+    function getTodayLocalISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    dateInput.value = getTodayLocalISO();
+
+    function parseDateValue(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const y = val.getUTCFullYear();
+        const m = String(val.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(val.getUTCDate()).padStart(2, '0');
+        return (y >= 1990 && y <= 2100) ? `${y}-${m}-${d}` : null;
+      }
+      if (typeof val === 'number') {
+        if (val < 20000 || val > 80000) return null;
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (isNaN(d.getTime())) return null;
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+      }
+      const s = String(val).trim();
+      if (!s) return null;
+      const dmy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      const ymd = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+      if (ymd) return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
+      return null;
+    }
+
+    const DB_NAME = 'FsbcSpecCheckerDB_final';
+    const STORE_NAME = 'referenceStore';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+            req.result.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveRefToDB(payload) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(payload, 'currentRef');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadRefFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('currentRef');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearRefFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete('currentRef');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function normMdm(val) {
+      if (val === null || val === undefined || val === '') return null;
+      let s = String(val).trim();
+      if (s.endsWith('.0')) s = s.slice(0, -2);
+      s = s.replace(/\s+/g, '');
+      if (!s) return null;
+      return /^\d+$/.test(s) ? s.padStart(10, '0') : s;
+    }
+
+    function stripFsbcPrefix(val) {
+      if (val === null || val === undefined || val === '') return null;
+      let s = String(val).trim();
+      if (!s) return null;
+      const upper = s.toUpperCase();
+      if (upper === 'ОТСУТСТВУЕТ' || s === '-') return upper;
+      return s.replace(/^фсбц\s*[-–—]?\s*/i, '').trim();
+    }
+
+    function extractLeadingNumber(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const m = String(val).trim().replace(',', '.').match(/^(\d+(?:\.\d+)?)/);
+      if (!m) return null;
+      const num = Number(m[1]);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function normUnit(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const s = String(val).trim().toLowerCase().replace(/\s+/g, '').replace(/\.$/, '');
+      const map = {
+        'шт': 'шт', 'м': 'м', 'м2': 'м2', 'м²': 'м2', 'м3': 'м3', 'м³': 'м3',
+        'кг': 'кг', 'т': 'т', 'упак': 'упак', 'уп': 'упак', 'компл': 'компл',
+        '100шт': '100шт', '100м': '100м', '1000м': '1000м', '1000шт': '1000шт', 'л': 'л'
+      };
+      return map[s] || s;
+    }
+
+    function unitsMatch(unitA, unitB) {
+      const numA = extractLeadingNumber(unitA);
+      const numB = extractLeadingNumber(unitB);
+      if (numA !== null || numB !== null) {
+        if (numA === null || numB === null) return false;
+        return Math.abs(numA - numB) <= 1e-9;
+      }
+      return normUnit(unitA) === normUnit(unitB);
+    }
+
+    function normNameSoft(val) {
+      if (val === null || val === undefined || val === '') return null;
+      return String(val)
+        .toLowerCase()
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/\s*([,;()\[\]\/-])\s*/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function parseNum(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+      const s = String(val).trim().replace(',', '.').replace(/\s+/g, '');
+      if (!s || s === '-' || s.toLowerCase() === 'отсутствует') return null;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    let referenceData = null;
+    let lastSpecRows = null;
+    let lastSpecFileName = '';
+    let lastSpecRawMatrix = null;
+    let lastSpecHeaderRowIdx = 0;
+    let lastSpecColMap = null;
+    let currentIssues = [];
+    let activeGroupFilter = 'ALL';
+    let searchQuery = '';
+
+    const refBadge = document.getElementById('refBadge');
+    const refMeta = document.getElementById('refMeta');
+    const refDiagNote = document.getElementById('refDiagNote');
+    const clearRefBtn = document.getElementById('clearRefBtn');
+    const uploadRefBtn = document.getElementById('uploadRefBtn');
+    const autoFetchRefBtn = document.getElementById('autoFetchRefBtn');
+    const refFileInput = document.getElementById('refFileInput');
+
+    function getActiveRefRows(controlDate) {
+      if (!referenceData || !referenceData.rows) return [];
+      return referenceData.rows.filter(r => {
+        if (r.startDate && r.startDate > controlDate) return false;
+        if (r.endDate && r.endDate < controlDate) return false;
+        return true;
+      });
+    }
+
+    function updateRefUI() {
+      if (!referenceData || !referenceData.rows || !referenceData.rows.length) {
+        refBadge.textContent = 'Не загружен';
+        refBadge.className = 'badge warn';
+        refMeta.innerHTML = '<div>Загрузите файл справочника (<strong>Справочник соответствий ФГИС и МДМ.xlsx</strong>). Он сохранится в браузере (IndexedDB) и будет подхватываться автоматически.</div>';
+        refDiagNote.textContent = '';
+        clearRefBtn.disabled = true;
+        return;
+      }
+      const controlDate = dateInput.value || getTodayLocalISO();
+      const activeCount = getActiveRefRows(controlDate).length;
+      refBadge.textContent = 'Загружен';
+      refBadge.className = 'badge ok';
+      refMeta.innerHTML = `
+        <div>Файл: <strong>${escapeHtml(referenceData.fileName)}</strong></div>
+        <div>Всего записей: <strong>${referenceData.rows.length}</strong> | Действующих на ${controlDate}: <strong>${activeCount}</strong> (обновлено: ${escapeHtml(referenceData.uploadedAt)})</div>
+      `;
+      refDiagNote.textContent = activeCount === 0
+        ? 'Внимание: на выбранную контрольную дату действующих записей не найдено — проверьте дату или структуру столбцов справочника.'
+        : '';
+      clearRefBtn.disabled = false;
+    }
+
+    function parseReferenceWorkbook(wb) {
+      let bestParsed = [];
+      let debugInfo = [];
+
+      for (const sheetName of wb.SheetNames) {
+        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: null });
+        if (!rawRows || !rawRows.length) continue;
+
+        let mdmCol = 0;
+        let fsbcCol = 3;
+        let startIdx = 0;
+        let foundData = false;
+
+        for (let i = 0; i < Math.min(20, rawRows.length); i++) {
+          const r = rawRows[i] || [];
+          for (let c = 0; c < Math.min(4, r.length); c++) {
+            const candidate = normMdm(r[c]);
+            if (candidate && /^\d{8,12}$/.test(candidate)) {
+              mdmCol = c;
+              fsbcCol = c + 3;
+              startIdx = i;
+              foundData = true;
+              break;
+            }
+          }
+          if (foundData) break;
+        }
+
+        const parsed = [];
+        for (let i = startIdx; i < rawRows.length; i++) {
+          const r = rawRows[i];
+          if (!r) continue;
+          const mdm = normMdm(r[mdmCol]);
+          if (!mdm || !/\d/.test(mdm)) continue;
+
+          const fsbcRaw = r[fsbcCol] !== null && r[fsbcCol] !== undefined ? String(r[fsbcCol]).trim() : '';
+          parsed.push({
+            mdm,
+            unitMdm: r[mdmCol + 2] !== null && r[mdmCol + 2] !== undefined ? String(r[mdmCol + 2]).trim() : '',
+            fsbcCode: fsbcRaw,
+            fsbcCore: stripFsbcPrefix(fsbcRaw),
+            fsbcName: r[mdmCol + 4] !== null && r[mdmCol + 4] !== undefined ? String(r[mdmCol + 4]).trim() : '',
+            unitFsbc: r[mdmCol + 5] !== null && r[mdmCol + 5] !== undefined ? String(r[mdmCol + 5]).trim() : '',
+            kPer: parseNum(r[mdmCol + 6]),
+            kPerRaw: r[mdmCol + 6],
+            startDate: parseDateValue(r[mdmCol + 7]),
+            endDate: parseDateValue(r[mdmCol + 8])
+          });
+        }
+
+        debugInfo.push(`Лист «${sheetName}»: строк=${rawRows.length}, распознано=${parsed.length}`);
+        if (parsed.length > bestParsed.length) {
+          bestParsed = parsed;
+        }
+      }
+
+      if (!bestParsed.length) {
+        console.warn('Диагностика разбора справочника:', debugInfo.join(' | '));
+      }
+      return bestParsed;
+    }
+
+    async function loadReferenceFromArrayBuffer(buf, fileName) {
+      if (typeof XLSX === 'undefined') {
+        alert('Библиотека чтения Excel (XLSX) не загрузилась. Проверьте подключение к интернету или блокировщик скриптов.');
+        return false;
+      }
+      try {
+        const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+        const rows = parseReferenceWorkbook(wb);
+        if (!rows.length) {
+          alert('Не удалось распознать позиции в файле справочника. Проверьте консоль (F12) для диагностики листов и столбцов.');
+          return false;
+        }
+        referenceData = {
+          fileName,
+          uploadedAt: new Date().toLocaleString('ru-RU'),
+          rows
+        };
+        try {
+          await saveRefToDB(referenceData);
+        } catch (dbErr) {
+          console.warn('Не удалось сохранить справочник в IndexedDB:', dbErr);
+        }
+        updateRefUI();
+        if (lastSpecRows) runCheck();
+        return true;
+      } catch (err) {
+        console.error('Ошибка при чтении файла справочника:', err);
+        alert(`Ошибка при чтении справочника: ${err && err.message ? err.message : err}`);
+        return false;
+      }
+    }
+
+    uploadRefBtn.addEventListener('click', () => refFileInput.click());
+
+    refFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      await loadReferenceFromArrayBuffer(buf, file.name);
+      refFileInput.value = '';
+    });
+
+    async function tryAutoFetchReference(silent = false) {
+      if (window.location.protocol === 'file:') {
+        if (!silent) {
+          alert('Страница открыта локально с диска (file://) — браузер блокирует авточтение соседних файлов по политике безопасности. Выберите справочник вручную через кнопку «Загрузить / обновить справочник (.xlsx)».');
+        }
+        return false;
+      }
+      const candidateNames = [
+        'spravochnik.xlsx',
+        'Справочник соответствий ФГИС и МДМ.xlsx',
+        'Справочник соответствий ФГИС и МДМ (2).xlsx',
+        'Справочник соответствий ФГИС и МДМ (3).xlsx'
+      ];
+      for (const name of candidateNames) {
+        try {
+          const resp = await fetch(encodeURI(name), { cache: 'no-store' });
+          if (resp.ok) {
+            const buf = await resp.arrayBuffer();
+            const ok = await loadReferenceFromArrayBuffer(buf, name);
+            if (ok) {
+              if (!silent) alert(`Справочник «${name}» успешно подтянут из папки.`);
+              return true;
+            }
+          }
+        } catch (err) {}
+      }
+      if (!silent) {
+        alert('Файл справочника рядом с HTML не найден. Используйте кнопку «Загрузить / обновить справочник (.xlsx)».');
+      }
+      return false;
+    }
+
+    autoFetchRefBtn.addEventListener('click', () => tryAutoFetchReference(false));
+
+    clearRefBtn.addEventListener('click', async () => {
+      try {
+        await clearRefFromDB();
+      } catch (err) {
+        console.warn('Ошибка при очистке IndexedDB:', err);
+      }
+      referenceData = null;
+      updateRefUI();
+    });
+
+    const specDropzone = document.getElementById('specDropzone');
+    const specFileInput = document.getElementById('specFileInput');
+    const specFileNameEl = document.getElementById('specFileName');
+    const specBadge = document.getElementById('specBadge');
+
+    specDropzone.addEventListener('click', () => specFileInput.click());
+    specDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      specDropzone.classList.add('dragover');
+    });
+    specDropzone.addEventListener('dragleave', () => specDropzone.classList.remove('dragover'));
+    specDropzone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      specDropzone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) await handleSpecFile(file);
+    });
+    specFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (file) await handleSpecFile(file);
+      specFileInput.value = '';
+    });
+
+    function findColIndex(headers, patterns) {
+      for (let i = 0; i < headers.length; i++) {
+        const h = String(headers[i] || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        for (const p of patterns) {
+          if (h.includes(p)) return i;
+        }
+      }
+      return -1;
+    }
+
+    async function handleSpecFile(file) {
+      if (!referenceData || !referenceData.rows || !referenceData.rows.length) {
+        alert('Сначала загрузите файл справочника соответствий МДМ ↔ ФСБЦ.');
+        return;
+      }
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
+
+      let headerRowIdx = -1;
+      for (let i = 0; i < Math.min(15, raw.length); i++) {
+        const r = raw[i] || [];
+        if (r.some(cell => String(cell || '').toLowerCase().includes('код мдм'))) {
+          headerRowIdx = i;
+          break;
+        }
+      }
+      if (headerRowIdx === -1) headerRowIdx = 0;
+
+      const headers = raw[headerRowIdx] || [];
+      let dataStartIdx = headerRowIdx + 1;
+      if (raw[dataStartIdx] && String(raw[dataStartIdx][0]).trim() === '1' && String(raw[dataStartIdx][1]).trim() === '2') {
+        dataStartIdx++;
+      }
+
+      const colMap = {
+        idxPos: findColIndex(headers, ['поз.']),
+        idxName: findColIndex(headers, ['наименование и техническая', 'наименование']),
+        idxType: findColIndex(headers, ['тип, марка', 'марка']),
+        idxMdm: findColIndex(headers, ['код мдм']),
+        idxUnitMdm: findColIndex(headers, ['ед. измерения', 'ед. изм.']),
+        idxQty: findColIndex(headers, ['количество']),
+        idxFsbcName: findColIndex(headers, ['наименование кода заказа', 'наименование фсбц']),
+        idxFsbcCode: findColIndex(headers, ['код ресурса (фгис)', 'код фсбц', 'фсбц']),
+        idxUnitFsbc: findColIndex(headers, ['ед. измерения (фгис)', 'ед. изм. фсбц']),
+        idxKper: findColIndex(headers, ['коэф. перевода', 'кпер']),
+        idxQtyK: findColIndex(headers, ['кол-во с кпер']),
+        idxNote: findColIndex(headers, ['примечание'])
+      };
+
+      const items = [];
+      for (let i = dataStartIdx; i < raw.length; i++) {
+        const r = raw[i];
+        if (!r) continue;
+        const mdmVal = colMap.idxMdm >= 0 ? r[colMap.idxMdm] : null;
+        const mdm = normMdm(mdmVal);
+        if (!mdm || !/\d/.test(mdm)) continue;
+
+        items.push({
+          rawRowIdx: i,
+          excelRow: i + 1,
+          pos: colMap.idxPos >= 0 && r[colMap.idxPos] !== null ? String(r[colMap.idxPos]).trim() : '',
+          name: colMap.idxName >= 0 && r[colMap.idxName] !== null ? String(r[colMap.idxName]).trim() : '',
+          typeMark: colMap.idxType >= 0 && r[colMap.idxType] !== null ? String(r[colMap.idxType]).trim() : '',
+          mdm,
+          unitMdm: colMap.idxUnitMdm >= 0 && r[colMap.idxUnitMdm] !== null ? String(r[colMap.idxUnitMdm]).trim() : '',
+          qty: colMap.idxQty >= 0 ? parseNum(r[colMap.idxQty]) : null,
+          fsbcName: colMap.idxFsbcName >= 0 && r[colMap.idxFsbcName] !== null ? String(r[colMap.idxFsbcName]).trim() : '',
+          fsbcCode: colMap.idxFsbcCode >= 0 && r[colMap.idxFsbcCode] !== null ? String(r[colMap.idxFsbcCode]).trim() : '',
+          unitFsbc: colMap.idxUnitFsbc >= 0 && r[colMap.idxUnitFsbc] !== null ? String(r[colMap.idxUnitFsbc]).trim() : '',
+          kPer: colMap.idxKper >= 0 ? r[colMap.idxKper] : null,
+          qtyK: colMap.idxQtyK >= 0 ? r[colMap.idxQtyK] : null
+        });
+      }
+
+      lastSpecRows = items;
+      lastSpecFileName = file.name;
+      lastSpecRawMatrix = raw;
+      lastSpecHeaderRowIdx = headerRowIdx;
+      lastSpecColMap = colMap;
+
+      specFileNameEl.textContent = `${file.name} (${items.length} строк с кодом МДМ)`;
+      specBadge.textContent = 'Проверено';
+      specBadge.className = 'badge ok';
+      runCheck();
+    }
+
+    dateInput.addEventListener('change', () => {
+      updateRefUI();
+      if (lastSpecRows) runCheck();
+    });
+
+    function runCheck() {
+      if (!lastSpecRows || !referenceData) return;
+      const controlDate = dateInput.value || getTodayLocalISO();
+      const activeRows = getActiveRefRows(controlDate);
+
+      const activeByMdm = new Map();
+      for (const r of activeRows) {
+        if (!activeByMdm.has(r.mdm)) activeByMdm.set(r.mdm, []);
+        activeByMdm.get(r.mdm).push(r);
+      }
+
+      const issues = [];
+      let okCount = 0;
+
+      for (const item of lastSpecRows) {
+        const sCodeCore = stripFsbcPrefix(item.fsbcCode);
+        const isSpecAbsent = (sCodeCore === 'ОТСУТСТВУЕТ' || sCodeCore === null || sCodeCore === '');
+        const matches = activeByMdm.get(item.mdm) || [];
+
+        if (matches.length === 0) {
+          if (isSpecAbsent) {
+            okCount++;
+            continue;
+          } else {
+            const mdmAll = referenceData.rows.filter(r => r.mdm === item.mdm);
+            const expiredMatch = mdmAll.find(r => r.endDate && r.endDate < controlDate);
+            const futureMatch = mdmAll.find(r => r.startDate && r.startDate > controlDate);
+            let reason = `Код МДМ отсутствует в действующем справочнике на дату ${controlDate}`;
+            if (expiredMatch) {
+              reason = `Код МДМ закрыт с ${expiredMatch.endDate} (меньше контрольной даты ${controlDate}); в действующем справочнике отсутствует`;
+            } else if (futureMatch) {
+              reason = `Код МДМ действует только с ${futureMatch.startDate} (позже контрольной даты ${controlDate})`;
+            }
+
+            issues.push({
+              group: 'REMOVE_FSBC',
+              groupLabel: 'Убрать / заменить ФСБЦ',
+              excelRow: item.excelRow,
+              rawRowIdx: item.rawRowIdx,
+              pos: item.pos,
+              mdm: item.mdm,
+              name: item.name,
+              specFsbcCode: item.fsbcCode || '-',
+              refFsbcCode: '-',
+              specUnitK: `${item.unitMdm || '-'} / ${item.unitFsbc || '-'} / Кпер: ${item.kPer ?? '-'}`,
+              refUnitK: '-',
+              calcQtyK: '-',
+              details: reason,
+              refRow: expiredMatch || futureMatch || null,
+              item
+            });
+            continue;
+          }
+        }
+
+        if (isSpecAbsent) {
+          const m = matches[matches.length - 1];
+          const calcQtyK = (item.qty !== null && m.kPer !== null && m.kPer !== 0)
+            ? Number((item.qty / m.kPer).toFixed(6))
+            : '-';
+
+          issues.push({
+            group: 'FILL_FSBC',
+            groupLabel: 'Заполнить ФСБЦ',
+            excelRow: item.excelRow,
+            rawRowIdx: item.rawRowIdx,
+            pos: item.pos,
+            mdm: item.mdm,
+            name: item.name,
+            specFsbcCode: item.fsbcCode || 'ОТСУТСТВУЕТ',
+            refFsbcCode: m.fsbcCode,
+            specUnitK: `${item.unitMdm || '-'} / ${item.unitFsbc || '-'} / Кпер: ${item.kPer ?? '-'}`,
+            refUnitK: `${m.unitMdm || '-'} / ${m.unitFsbc || '-'} / Кпер: ${m.kPer ?? '-'}`,
+            calcQtyK,
+            details: `В спецификации «ОТСУТСТВУЕТ», в справочнике есть ${m.fsbcCode} (${m.fsbcName})`,
+            refRow: m,
+            item
+          });
+          continue;
+        }
+
+        let fullMatch = false;
+        let bestEval = null;
+
+        for (const m of matches) {
+          const diffs = [];
+          const codeDiff = (sCodeCore !== m.fsbcCore);
+          if (codeDiff) diffs.push(`Код ФСБЦ: «${item.fsbcCode}» → «${m.fsbcCode}»`);
+
+          const nameDiff = (normNameSoft(item.fsbcName) !== normNameSoft(m.fsbcName));
+          if (nameDiff) diffs.push(`Наименование ФСБЦ отличается от справочника`);
+
+          const uMdmDiff = !unitsMatch(item.unitMdm, m.unitMdm);
+          if (uMdmDiff) diffs.push(`Ед. изм. МДМ: «${item.unitMdm || '-'}» → «${m.unitMdm || '-'}»`);
+
+          const uFsbcDiff = !unitsMatch(item.unitFsbc, m.unitFsbc);
+          if (uFsbcDiff) diffs.push(`Ед. изм. ФСБЦ: «${item.unitFsbc || '-'}» → «${m.unitFsbc || '-'}»`);
+
+          const sK = parseNum(item.kPer);
+          const rK = m.kPer;
+          let kDiff = false;
+          if ((sK === null) !== (rK === null)) {
+            kDiff = true;
+          } else if (sK !== null && rK !== null) {
+            const rel = Math.abs(sK - rK) / Math.max(Math.abs(rK), 1e-12);
+            if (rel > 0.005) kDiff = true;
+          }
+          if (kDiff) diffs.push(`Кпер: «${item.kPer ?? '-'}» → «${rK ?? '-'}»`);
+
+          if (diffs.length === 0) {
+            fullMatch = true;
+            break;
+          }
+
+          if (!bestEval || (Number(codeDiff) * 10 + diffs.length) < (Number(bestEval.codeDiff) * 10 + bestEval.diffs.length)) {
+            bestEval = { m, codeDiff, diffs };
+          }
+        }
+
+        if (fullMatch) {
+          okCount++;
+        } else {
+          const { m, codeDiff, diffs } = bestEval;
+          const group = codeDiff ? 'REPLACE_CODE' : 'ATTRS';
+          const groupLabel = codeDiff ? 'Замена кода ФСБЦ' : 'Корректировка атрибутов';
+          const calcQtyK = (item.qty !== null && m.kPer !== null && m.kPer !== 0)
+            ? Number((item.qty / m.kPer).toFixed(6))
+            : '-';
+
+          issues.push({
+            group,
+            groupLabel,
+            excelRow: item.excelRow,
+            rawRowIdx: item.rawRowIdx,
+            pos: item.pos,
+            mdm: item.mdm,
+            name: item.name,
+            specFsbcCode: item.fsbcCode,
+            refFsbcCode: m.fsbcCode,
+            specUnitK: `${item.unitMdm || '-'} / ${item.unitFsbc || '-'} / Кпер: ${item.kPer ?? '-'}`,
+            refUnitK: `${m.unitMdm || '-'} / ${m.unitFsbc || '-'} / Кпер: ${m.kPer ?? '-'}`,
+            calcQtyK,
+            details: diffs.join('; '),
+            refRow: m,
+            item
+          });
+        }
+      }
+
+      currentIssues = issues;
+      renderStats(lastSpecRows.length, okCount, issues);
+      renderTable();
+      document.getElementById('summaryCard').style.display = 'block';
+      document.getElementById('resultsCard').style.display = 'block';
+      document.getElementById('exportReportBtn').disabled = issues.length === 0;
+      document.getElementById('exportMarkedSpecBtn').disabled = issues.length === 0;
+    }
+
+    function renderStats(checked, ok, issues) {
+      document.getElementById('kpiChecked').textContent = checked;
+      document.getElementById('kpiOk').textContent = ok;
+      document.getElementById('kpiIssues').textContent = issues.length;
+
+      const cReplace = issues.filter(x => x.group === 'REPLACE_CODE').length;
+      const cFill = issues.filter(x => x.group === 'FILL_FSBC').length;
+      const cRemove = issues.filter(x => x.group === 'REMOVE_FSBC').length;
+      const cAttrs = issues.filter(x => x.group === 'ATTRS').length;
+
+      document.getElementById('kpiCodes').textContent = `${cReplace} / ${cFill} / ${cRemove}`;
+      document.getElementById('kpiAttrs').textContent = cAttrs;
+
+      const pills = document.querySelectorAll('#filterPills .pill');
+      const counts = {
+        ALL: issues.length,
+        REPLACE_CODE: cReplace,
+        FILL_FSBC: cFill,
+        REMOVE_FSBC: cRemove,
+        ATTRS: cAttrs
+      };
+      pills.forEach(p => {
+        const g = p.getAttribute('data-group');
+        const baseText = p.textContent.replace(/\s*\(\d+\)$/, '');
+        p.textContent = `${baseText} (${counts[g] ?? 0})`;
+      });
+    }
+
+    function getGroupBadgeClass(group) {
+      if (group === 'REPLACE_CODE') return 'group-tag g-replace';
+      if (group === 'FILL_FSBC') return 'group-tag g-fill';
+      if (group === 'REMOVE_FSBC') return 'group-tag g-remove';
+      return 'group-tag g-attrs';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('resultsTbody');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = currentIssues.filter(item => {
+        if (activeGroupFilter !== 'ALL' && item.group !== activeGroupFilter) return false;
+        if (!q) return true;
+        return (
+          item.mdm.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          item.specFsbcCode.toLowerCase().includes(q) ||
+          item.refFsbcCode.toLowerCase().includes(q) ||
+          item.details.toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Отклонений по выбранному фильтру не найдено</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td><span class="${getGroupBadgeClass(r.group)}">${escapeHtml(r.groupLabel)}</span></td>
+          <td class="mono">${r.excelRow}</td>
+          <td class="mono">${escapeHtml(r.pos)}</td>
+          <td class="mono"><strong>${escapeHtml(r.mdm)}</strong></td>
+          <td>${escapeHtml(r.name)}</td>
+          <td class="mono">${escapeHtml(r.specFsbcCode)} → <strong>${escapeHtml(r.refFsbcCode)}</strong></td>
+          <td class="mono" style="font-size:11.5px;">
+            <div>Спец: ${escapeHtml(r.specUnitK)}</div>
+            <div class="muted">Справ: ${escapeHtml(r.refUnitK)}</div>
+          </td>
+          <td>${escapeHtml(r.details)}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('filterPills').addEventListener('click', (e) => {
+      const pill = e.target.closest('.pill');
+      if (!pill) return;
+      document.querySelectorAll('#filterPills .pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeGroupFilter = pill.getAttribute('data-group');
+      renderTable();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderTable();
+    });
+
+    const STYLE_HEADER = {
+      font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+      fill: { fgColor: { rgb: '1B365D' } },
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+      border: {
+        top: { style: 'medium', color: { rgb: '1B365D' } },
+        bottom: { style: 'medium', color: { rgb: '1B365D' } },
+        left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+        right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+      }
+    };
+
+    const GROUP_FILL_RGB = {
+      REPLACE_CODE: 'FEE2E2',
+      FILL_FSBC: 'FEF3C7',
+      REMOVE_FSBC: 'F3E8FF',
+      ATTRS: 'E0F2FE'
+    };
+
+    function buildStyledSheet(headers, rowsAoa, colWidths, rowGroupKeys = null) {
+      const aoa = [headers, ...rowsAoa];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = colWidths.map(w => ({ wch: w }));
+      ws['!rows'] = [{ hpt: 28 }];
+
+      for (let c = 0; c < headers.length; c++) {
+        const ref = XLSX.utils.encode_cell({ r: 0, c });
+        if (ws[ref]) ws[ref].s = STYLE_HEADER;
+      }
+
+      for (let r = 0; r < rowsAoa.length; r++) {
+        ws['!rows'].push({ hpt: 32 });
+        const gKey = rowGroupKeys ? rowGroupKeys[r] : null;
+        const bgRgb = gKey && GROUP_FILL_RGB[gKey] ? GROUP_FILL_RGB[gKey] : (r % 2 === 1 ? 'F8FAFC' : 'FFFFFF');
+        for (let c = 0; c < headers.length; c++) {
+          const ref = XLSX.utils.encode_cell({ r: r + 1, c });
+          if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+          ws[ref].s = {
+            font: { name: 'Calibri', sz: 10, color: { rgb: '1E293B' } },
+            fill: { fgColor: { rgb: bgRgb } },
+            alignment: { vertical: 'center', wrapText: true },
+            border: {
+              top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+              bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+              left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+              right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+            }
+          };
+        }
+      }
+      return ws;
+    }
+
+    document.getElementById('exportReportBtn').addEventListener('click', () => {
+      if (!currentIssues.length || typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+
+      const groupOrder = [
+        { key: 'REPLACE_CODE', title: '1_Замена_кода_ФСБЦ', label: '1. Замена кода ФСБЦ' },
+        { key: 'FILL_FSBC', title: '2_Заполнить_ФСБЦ', label: '2. Заполнить ФСБЦ' },
+        { key: 'REMOVE_FSBC', title: '3_Убрать_заменить_ФСБЦ', label: '3. Убрать / заменить ФСБЦ' },
+        { key: 'ATTRS', title: '4_Корр_атрибутов', label: '4. Корректировка атрибутов' }
+      ];
+
+      const sumHeaders = ['Показатель / Группа изменений', 'Значение / Кол-во'];
+      const sumRows = [
+        ['Спецификация', lastSpecFileName],
+        ['Справочник соответствий', referenceData ? referenceData.fileName : '-'],
+        ['Контрольная дата проверки', dateInput.value],
+        ['Всего строк с кодом МДМ', lastSpecRows ? lastSpecRows.length : 0],
+        ['Всего выявлено отклонений', currentIssues.length],
+        ...groupOrder.map(g => [g.label, currentIssues.filter(x => x.group === g.key).length])
+      ];
+      const sumKeys = [null, null, null, null, null, ...groupOrder.map(g => g.key)];
+      const wsSum = buildStyledSheet(sumHeaders, sumRows, [46, 36], sumKeys);
+      XLSX.utils.book_append_sheet(wb, wsSum, 'Сводка');
+
+      const detailHeaders = [
+        'Группа изменений', 'Строка Excel', 'Поз.', 'Код МДМ',
+        'Наименование в спецификации', 'Кол-во (спец.)',
+        'Код ФСБЦ (спец.)', 'Код ФСБЦ (справ.)',
+        'Наименование ФСБЦ (спец.)', 'Наименование ФСБЦ (справ.)',
+        'Ед. изм. / Кпер (спец.)', 'Ед. изм. / Кпер (справ.)',
+        'Кол-во с Кпер. (по справ.)', 'Что нужно изменить'
+      ];
+      const detailWidths = [26, 12, 8, 14, 34, 12, 20, 22, 34, 34, 24, 24, 16, 44];
+
+      const allAoa = [];
+      const allKeys = [];
+      for (const g of groupOrder) {
+        const gItems = currentIssues.filter(x => x.group === g.key);
+        for (const r of gItems) {
+          allAoa.push([
+            g.label, r.excelRow, r.pos, r.mdm, r.name,
+            r.item.qty !== null ? r.item.qty : '',
+            r.specFsbcCode, r.refFsbcCode, r.item.fsbcName,
+            r.refRow ? r.refRow.fsbcName : '-',
+            r.specUnitK, r.refUnitK, r.calcQtyK, r.details
+          ]);
+          allKeys.push(g.key);
+        }
+      }
+      XLSX.utils.book_append_sheet(wb, buildStyledSheet(detailHeaders, allAoa, detailWidths, allKeys), 'Все отклонения');
+
+      for (const g of groupOrder) {
+        const gItems = currentIssues.filter(x => x.group === g.key);
+        if (!gItems.length) continue;
+        const gAoa = gItems.map(r => [
+          g.label, r.excelRow, r.pos, r.mdm, r.name,
+          r.item.qty !== null ? r.item.qty : '',
+          r.specFsbcCode, r.refFsbcCode, r.item.fsbcName,
+          r.refRow ? r.refRow.fsbcName : '-',
+          r.specUnitK, r.refUnitK, r.calcQtyK, r.details
+        ]);
+        XLSX.utils.book_append_sheet(wb, buildStyledSheet(detailHeaders, gAoa, detailWidths, gItems.map(() => g.key)), g.title);
+      }
+
+      const baseName = lastSpecFileName.replace(/\.(xlsx|xls)$/i, '') || 'спецификация';
+      XLSX.writeFile(wb, `Отклонения_ФСБЦ_${baseName}.xlsx`);
+    });
+
+    document.getElementById('exportMarkedSpecBtn').addEventListener('click', () => {
+      if (!lastSpecRawMatrix || !currentIssues.length || typeof XLSX === 'undefined') return;
+
+      const matrix = lastSpecRawMatrix.map(row => Array.isArray(row) ? [...row] : []);
+      const headerRow = matrix[lastSpecHeaderRowIdx] || [];
+      const commentColIdx = headerRow.length;
+      headerRow[commentColIdx] = 'Результат проверки ФСБЦ (авто)';
+
+      const issueByRawRow = new Map();
+      for (const iss of currentIssues) issueByRawRow.set(iss.rawRowIdx, iss);
+
+      for (const [rIdx, iss] of issueByRawRow.entries()) {
+        if (!matrix[rIdx]) matrix[rIdx] = [];
+        matrix[rIdx][commentColIdx] = `[${iss.groupLabel}] ${iss.details}`;
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(matrix);
+      const maxCols = commentColIdx + 1;
+
+      for (let c = 0; c < maxCols; c++) {
+        const ref = XLSX.utils.encode_cell({ r: lastSpecHeaderRowIdx, c });
+        if (ws[ref]) ws[ref].s = STYLE_HEADER;
+      }
+
+      for (const [rIdx, iss] of issueByRawRow.entries()) {
+        const bgRgb = GROUP_FILL_RGB[iss.group] || 'FEF3C7';
+        for (let c = 0; c < maxCols; c++) {
+          const ref = XLSX.utils.encode_cell({ r: rIdx, c });
+          if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+          ws[ref].s = {
+            font: { name: 'Calibri', sz: 10, color: { rgb: '0F172A' } },
+            fill: { fgColor: { rgb: bgRgb } },
+            alignment: { vertical: 'center', wrapText: true },
+            border: {
+              top: { style: 'thin', color: { rgb: '94A3B8' } },
+              bottom: { style: 'thin', color: { rgb: '94A3B8' } },
+              left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+              right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+            }
+          };
+        }
+      }
+
+      ws['!cols'] = Array.from({ length: maxCols }, (_, i) => ({ wch: i === commentColIdx ? 48 : 18 }));
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Спецификация_проверка');
+
+      const baseName = lastSpecFileName.replace(/\.(xlsx|xls)$/i, '') || 'спецификация';
+      XLSX.writeFile(wb, `СО_с_подсветкой_${baseName}.xlsx`);
+    });
+
+    (async () => {
+      try {
+        const stored = await loadRefFromDB();
+        if (stored && stored.rows && stored.rows.length) {
+          referenceData = stored;
+          updateRefUI();
+        } else {
+          await tryAutoFetchReference(true);
+        }
+      } catch (err) {
+        console.warn('Init storage/fetch warning:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
