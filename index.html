@@ -945,18 +945,44 @@
 
     function parseReferenceWorkbook(wb) {
       let bestParsed = [];
-      let debugInfo = [];
+      const debugInfo = [];
+      const startIdx = 2; // Позиции начинаются с 3-й строки Excel (индекс 2)
+
+      if (!wb || !wb.SheetNames || !wb.SheetNames.length) {
+        console.warn('Диагностика разбора справочника: книга не содержит листов');
+        return [];
+      }
 
       for (const sheetName of wb.SheetNames) {
-        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: null });
-        if (!rawRows || rawRows.length < 3) continue;
+        const ws = wb.Sheets[sheetName];
+        const rawRows = ws ? XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }) : [];
+        if (!rawRows || rawRows.length <= startIdx) {
+          debugInfo.push(`Лист «${sheetName}»: строк=${rawRows ? rawRows.length : 0} (< 3)`);
+          continue;
+        }
 
-        // Стандартный формат справочника: строки 1-2 (индексы 0-1) — шапка, позиции начинаются с 3-й строки (индекс 2)
-        // Столбцы (0..8): 0 Код МДМ, 1 Наименование МДМ, 2 Ед. измер., 3 Код номенклатуры (ФГИС),
-        // 4 Наименование ФГИС, 5 Ед. измер., 6 Коэф. перевода (МДМ -> ФГИС), 7 Дата начала, 8 Дата окончания
-        const startIdx = 2;
-        const mdmCol = 0;
-        const fsbcCol = 3;
+        let mdmCol = 0;
+        let col0Hits = 0;
+        for (let i = startIdx; i < Math.min(startIdx + 25, rawRows.length); i++) {
+          const m = normMdm((rawRows[i] || [])[0]);
+          if (m && /\d/.test(m)) col0Hits++;
+        }
+
+        if (col0Hits === 0) {
+          for (let c = 1; c < 6; c++) {
+            let hits = 0;
+            for (let i = startIdx; i < Math.min(startIdx + 25, rawRows.length); i++) {
+              const m = normMdm((rawRows[i] || [])[c]);
+              if (m && /\d/.test(m)) hits++;
+            }
+            if (hits > 0) {
+              mdmCol = c;
+              break;
+            }
+          }
+        }
+
+        const fsbcCol = mdmCol + 3;
         const parsed = [];
 
         for (let i = startIdx; i < rawRows.length; i++) {
@@ -981,14 +1007,14 @@
           });
         }
 
-        debugInfo.push(`Лист «${sheetName}»: строк=${rawRows.length}, распознано со 3-й строки=${parsed.length}`);
+        debugInfo.push(`Лист «${sheetName}»: строк=${rawRows.length}, столбец МДМ=${mdmCol}, распознано со 3-й строки=${parsed.length}`);
         if (parsed.length > bestParsed.length) {
           bestParsed = parsed;
         }
       }
 
       if (!bestParsed.length) {
-        console.warn('Диагностика разбора справочника:', debugInfo.join(' | '));
+        console.warn('Диагностика разбора справочника:', debugInfo.join(' | ') || 'пустые данные');
       }
       return bestParsed;
     }
