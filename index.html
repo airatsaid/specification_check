@@ -943,6 +943,25 @@
       clearRefBtn.disabled = false;
     }
 
+    function repairSheetRef(ws) {
+      if (!ws) return;
+      let maxR = 0;
+      let maxC = 0;
+      let minR = Infinity;
+      let minC = Infinity;
+      for (const key of Object.keys(ws)) {
+        if (key.startsWith('!')) continue;
+        const cell = XLSX.utils.decode_cell(key);
+        if (cell.r < minR) minR = cell.r;
+        if (cell.c < minC) minC = cell.c;
+        if (cell.r > maxR) maxR = cell.r;
+        if (cell.c > maxC) maxC = cell.c;
+      }
+      if (minR !== Infinity && minC !== Infinity) {
+        ws['!ref'] = XLSX.utils.encode_range({ s: { r: Math.min(0, minR), c: Math.min(0, minC) }, e: { r: maxR, c: maxC } });
+      }
+    }
+
     function parseReferenceWorkbook(wb) {
       let bestParsed = [];
       const debugInfo = [];
@@ -955,9 +974,14 @@
 
       for (const sheetName of wb.SheetNames) {
         const ws = wb.Sheets[sheetName];
-        const rawRows = ws ? XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }) : [];
+        if (!ws) {
+          debugInfo.push(`Лист «${sheetName}»: лист пуст`);
+          continue;
+        }
+        repairSheetRef(ws);
+        const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
         if (!rawRows || rawRows.length <= startIdx) {
-          debugInfo.push(`Лист «${sheetName}»: строк=${rawRows ? rawRows.length : 0} (< 3)`);
+          debugInfo.push(`Лист «${sheetName}»: строк=${rawRows ? rawRows.length : 0} (< 3), !ref=${ws['!ref'] || 'нет'}`);
           continue;
         }
 
