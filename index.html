@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Проверка спецификаций МДМ ↔ ФСБЦ | by airatsaid</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231B365D'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)'/%3E%3Crect x='13' y='16' width='14' height='32' rx='3' fill='%23FFFFFF' fill-opacity='0.95'/%3E%3Cline x1='16.5' y1='23' x2='23.5' y2='23' stroke='%231B365D' stroke-width='2.2' stroke-linecap='round'/%3E%3Cline x1='16.5' y1='30' x2='23.5' y2='30' stroke='%231B365D' stroke-width='2.2' stroke-linecap='round'/%3E%3Cline x1='16.5' y1='37' x2='21.5' y2='37' stroke='%232563EB' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='37' y='16' width='14' height='24' rx='3' fill='%23FFFFFF' fill-opacity='0.95'/%3E%3Cline x1='40.5' y1='23' x2='47.5' y2='23' stroke='%231B365D' stroke-width='2.2' stroke-linecap='round'/%3E%3Cline x1='40.5' y1='30' x2='46.5' y2='30' stroke='%231B365D' stroke-width='2.2' stroke-linecap='round'/%3E%3Cline x1='28.5' y1='26' x2='35.5' y2='26' stroke='%2393C5FD' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpolyline points='32.5,23 35.5,26 32.5,29' fill='none' stroke='%2393C5FD' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='45' cy='45' r='10' fill='%2316A34A' stroke='%231B365D' stroke-width='2.5'/%3E%3Cpolyline points='40.8,45.2 43.8,48.2 49.5,42.2' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <style>
     :root {
@@ -120,6 +121,14 @@
       flex-wrap: wrap;
     }
 
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(27, 54, 93, 0.2);
+    }
+
     .header-title h1 {
       font-size: 18.5px;
       font-weight: 700;
@@ -228,6 +237,12 @@
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .card.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
 
     .card-header {
@@ -301,11 +316,16 @@
     .dropzone {
       border: 2px dashed var(--border);
       border-radius: 10px;
-      padding: 24px 16px;
+      padding: 20px 16px;
       text-align: center;
       background: var(--surface-2);
       cursor: pointer;
       transition: all 0.15s ease;
+    }
+
+    .dropzone.compact {
+      padding: 13px 14px;
+      margin-bottom: 12px;
     }
 
     .dropzone:hover, .dropzone.dragover {
@@ -452,7 +472,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
       padding: 20px 22px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
@@ -484,8 +504,7 @@
       color: var(--muted);
     }
 
-    .modal-field input[type="url"],
-    .modal-field input[type="text"] {
+    .modal-field input[type="url"] {
       width: 100%;
       padding: 9px 12px;
       border-radius: 9px;
@@ -496,7 +515,7 @@
       outline: none;
     }
 
-    .modal-field input:focus {
+    .modal-field input[type="url"]:focus {
       border-color: var(--primary);
     }
 
@@ -520,6 +539,26 @@
     <header>
       <div class="header-title">
         <div class="title-row">
+          <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1B365D" />
+                <stop offset="100%" stop-color="#2563EB" />
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#hdrGrad)" />
+            <rect x="13" y="16" width="14" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.95" />
+            <line x1="16.5" y1="23" x2="23.5" y2="23" stroke="#1B365D" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="16.5" y1="30" x2="23.5" y2="30" stroke="#1B365D" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="16.5" y1="37" x2="21.5" y2="37" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" />
+            <rect x="37" y="16" width="14" height="24" rx="3" fill="#FFFFFF" fill-opacity="0.95" />
+            <line x1="40.5" y1="23" x2="47.5" y2="23" stroke="#1B365D" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="40.5" y1="30" x2="46.5" y2="30" stroke="#1B365D" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="28.5" y1="26" x2="35.5" y2="26" stroke="#93C5FD" stroke-width="2.4" stroke-linecap="round" />
+            <polyline points="32.5,23 35.5,26 32.5,29" fill="none" stroke="#93C5FD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="45" cy="45" r="10" fill="#16A34A" stroke="#1B365D" stroke-width="2.5" />
+            <polyline points="40.8,45.2 43.8,48.2 49.5,42.2" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
           <h1>Проверка спецификаций по справочнику МДМ ↔ ФСБЦ</h1>
           <span class="author-pill">by airatsaid</span>
         </div>
@@ -538,29 +577,32 @@
 
     <div class="grid-2">
       <!-- Reference Block -->
-      <div class="card">
+      <div class="card" id="refCard">
         <div class="card-header">
           <span class="card-title">1. Справочник соответствий МДМ ↔ ФСБЦ</span>
           <span id="refBadge" class="badge warn">Не загружен</span>
         </div>
         <div class="ref-meta" id="refMeta">
-          <div>Загрузите справочник вручную (<strong>.xlsx</strong>) или обновите из облака по ссылке. База сохраняется локально в браузере (IndexedDB).</div>
+          <div>Перетащите справочник <strong>.xlsx</strong> сюда, выберите файл с диска или обновите из репозитория. База сохраняется локально в браузере (IndexedDB).</div>
+        </div>
+        <div class="dropzone compact" id="refDropzone">
+          <input type="file" id="refFileInput" accept=".xlsx,.xls" style="display:none;" />
+          <p>Перетащите файл справочника <strong>.xlsx</strong> сюда или <strong>нажмите для выбора</strong></p>
         </div>
         <div class="url-preview">
           <span id="activeCloudUrlDisplay" class="mono"></span>
           <button id="openUrlModalBtn" style="padding:4px 9px; font-size:12px;">Изменить ссылку</button>
         </div>
         <div class="btn-row">
-          <input type="file" id="refFileInput" accept=".xlsx,.xls" style="display:none;" />
-          <button id="uploadRefBtn" class="btn-primary">Загрузить файл (.xlsx)</button>
-          <button id="fetchCloudRefBtn">Обновить из облака</button>
+          <button id="uploadRefBtn" class="btn-primary">Выбрать файл (.xlsx)</button>
+          <button id="fetchCloudRefBtn">Обновить из репозитория</button>
           <button id="clearRefBtn" disabled>Очистить базу</button>
         </div>
         <div id="refDiagNote" class="diag-note"></div>
       </div>
 
       <!-- Spec Block -->
-      <div class="card">
+      <div class="card" id="specCard">
         <div class="card-header">
           <span class="card-title">2. Спецификация проекта для проверки</span>
           <span id="specBadge" class="badge">Ожидание файла</span>
@@ -636,19 +678,19 @@
     </footer>
   </div>
 
-  <!-- Modal: Edit Cloud Reference URL -->
+  <!-- Modal: Edit Reference Source URL -->
   <div class="modal-backdrop" id="urlModalBackdrop">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="urlModalTitle">
       <div class="modal-header">
-        <h2 id="urlModalTitle">Ссылка на файл справочника в облаке</h2>
+        <h2 id="urlModalTitle">Ссылка на файл справочника</h2>
         <button id="closeUrlModalBtn" style="padding:4px 9px;">✕</button>
       </div>
       <div class="modal-field">
-        <label for="cloudUrlInput">Публичная ссылка (Яндекс Диск или прямая ссылка на .xlsx)</label>
-        <input type="url" id="cloudUrlInput" placeholder="https://disk.360.yandex.ru/i/..." />
+        <label for="cloudUrlInput">Прямая ссылка на справочник (.xlsx, например raw.githubusercontent.com)</label>
+        <input type="url" id="cloudUrlInput" placeholder="https://raw.githubusercontent.com/airatsaid/specification_check/main/spravochnik.xlsx" />
       </div>
       <p class="modal-hint">
-        Поддерживаются публичные ссылки Яндекс Диска (<code>disk.360.yandex.ru</code> / <code>disk.yandex.ru</code> / <code>yadi.sk</code>) и прямые ссылки на <code>.xlsx</code>. При перезаписи файла в облаке под тем же именем ссылка сохраняется.
+        По умолчанию используется <code>raw.githubusercontent.com</code> — при обновлении <code>spravochnik.xlsx</code> в репозитории под тем же именем ссылка не меняется и поддерживает прямой CORS-запрос из браузера.
       </p>
       <div class="modal-actions">
         <button id="resetCloudUrlBtn">Сбросить по умолчанию</button>
@@ -659,9 +701,13 @@
   </div>
 
   <script>
+    // Prevent browser from opening dropped files outside dropzones
+    window.addEventListener('dragover', (e) => { e.preventDefault(); });
+    window.addEventListener('drop', (e) => { e.preventDefault(); });
+
     // --- Constants ---
-    const DEFAULT_CLOUD_REF_URL = 'https://disk.360.yandex.ru/i/216_Zq3Vn8y2Sw';
-    const STORAGE_KEY_URL = 'fsbc_checker_cloud_url_v1';
+    const DEFAULT_CLOUD_REF_URL = 'https://raw.githubusercontent.com/airatsaid/specification_check/main/spravochnik.xlsx';
+    const STORAGE_KEY_URL = 'fsbc_checker_repo_url_v1';
     const STORAGE_KEY_THEME = 'fsbc_checker_theme_v1';
 
     function getCloudUrl() {
@@ -699,7 +745,7 @@
       themeBtn.textContent = next === 'dark' ? 'Светлая тема' : 'Темная тема';
     });
 
-    // --- Control Date (Local calendar date, no UTC shift) ---
+    // --- Control Date ---
     const dateInput = document.getElementById('controlDateInput');
     function getTodayLocalISO() {
       const d = new Date();
@@ -862,6 +908,8 @@
     const uploadRefBtn = document.getElementById('uploadRefBtn');
     const fetchCloudRefBtn = document.getElementById('fetchCloudRefBtn');
     const refFileInput = document.getElementById('refFileInput');
+    const refDropzone = document.getElementById('refDropzone');
+    const refCard = document.getElementById('refCard');
 
     function getActiveRefRows(controlDate) {
       if (!referenceData || !referenceData.rows) return [];
@@ -876,7 +924,7 @@
       if (!referenceData || !referenceData.rows || !referenceData.rows.length) {
         refBadge.textContent = 'Не загружен';
         refBadge.className = 'badge warn';
-        refMeta.innerHTML = '<div>Загрузите справочник вручную (<strong>.xlsx</strong>) или обновите из облака по ссылке. База сохраняется локально в браузере (IndexedDB).</div>';
+        refMeta.innerHTML = '<div>Перетащите справочник <strong>.xlsx</strong> сюда, выберите файл с диска или обновите из репозитория. База сохраняется локально в браузере (IndexedDB).</div>';
         refDiagNote.textContent = '';
         clearRefBtn.disabled = true;
         return;
@@ -989,69 +1037,72 @@
       }
     }
 
-    uploadRefBtn.addEventListener('click', () => refFileInput.click());
-
-    refFileInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
+    async function handleRefFile(file) {
       if (!file) return;
       const buf = await file.arrayBuffer();
       await loadReferenceFromArrayBuffer(buf, file.name);
+    }
+
+    uploadRefBtn.addEventListener('click', () => refFileInput.click());
+    refDropzone.addEventListener('click', () => refFileInput.click());
+
+    refFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (file) await handleRefFile(file);
       refFileInput.value = '';
     });
 
-    // --- Fetch Reference from Cloud (Yandex Disk API / Direct Link) ---
+    [refDropzone, refCard].forEach((el) => {
+      el.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        refDropzone.classList.add('dragover');
+      });
+      el.addEventListener('dragleave', (e) => {
+        if (!el.contains(e.relatedTarget)) {
+          refDropzone.classList.remove('dragover');
+        }
+      });
+      el.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        refDropzone.classList.remove('dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) await handleRefFile(file);
+      });
+    });
+
+    // --- Fetch Reference from Repository / Direct URL ---
     async function fetchReferenceFromCloud() {
       const targetUrl = getCloudUrl();
       if (!targetUrl) {
-        alert('Ссылка на файл не задана.');
+        alert('Ссылка на файл справочника не задана.');
         return;
       }
 
       if (window.location.protocol === 'file:') {
-        alert('Страница открыта напрямую с диска (file://) — браузер может блокировать сетевые запросы по политике CORS. Если загрузка не пройдет, откройте страницу через локальный сервер или загрузите .xlsx вручную.');
+        alert('Страница открыта с диска (file://) — браузер может блокировать сетевые запросы по политике CORS. Если загрузка не пройдет, откройте приложение по http/https (GitHub Pages / локальный сервер) или перетащите .xlsx вручную.');
       }
 
       const prevText = fetchCloudRefBtn.textContent;
       fetchCloudRefBtn.disabled = true;
-      fetchCloudRefBtn.textContent = 'Загрузка из облака...';
-      refDiagNote.textContent = 'Запрос файла из облака...';
+      fetchCloudRefBtn.textContent = 'Загрузка...';
+      refDiagNote.textContent = 'Запрос актуального справочника...';
 
       try {
-        let downloadUrl = targetUrl;
-        let labelName = 'Справочник из облака';
-
-        const isYandex = /disk\.(360\.)?yandex\.(ru|com)|yadi\.sk/i.test(targetUrl);
-        if (isYandex) {
-          const apiUrl = `https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=${encodeURIComponent(targetUrl)}&_ts=${Date.now()}`;
-          const metaResp = await fetch(apiUrl, { cache: 'no-store' });
-          if (!metaResp.ok) {
-            throw new Error(`API Яндекс Диска вернуло статус ${metaResp.status}`);
-          }
-          const metaJson = await metaResp.json();
-          if (!metaJson || !metaJson.href) {
-            throw new Error('Не удалось получить прямую ссылку на скачивание от Яндекс Диска.');
-          }
-          downloadUrl = metaJson.href;
-          labelName = `Яндекс Диск (${targetUrl})`;
-        } else {
-          const sep = targetUrl.includes('?') ? '&' : '?';
-          downloadUrl = `${targetUrl}${sep}_ts=${Date.now()}`;
-          labelName = targetUrl;
-        }
-
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        const downloadUrl = `${targetUrl}${sep}_ts=${Date.now()}`;
         const fileResp = await fetch(downloadUrl, { cache: 'no-store' });
         if (!fileResp.ok) {
-          throw new Error(`Ошибка скачивания файла: HTTP ${fileResp.status}`);
+          throw new Error(`HTTP ${fileResp.status}`);
         }
         const buf = await fileResp.arrayBuffer();
-        const ok = await loadReferenceFromArrayBuffer(buf, labelName);
+        const ok = await loadReferenceFromArrayBuffer(buf, targetUrl);
         if (ok) {
-          refDiagNote.textContent = 'Справочник успешно обновлен из облака и сохранен в браузере.';
+          refDiagNote.textContent = 'Справочник успешно обновлен и сохранен в браузере.';
         }
       } catch (err) {
-        console.error('Ошибка загрузки справочника из облака:', err);
-        refDiagNote.textContent = 'Не удалось загрузить из облака (возможна блокировка CORS браузером или недоступность ссылки). Используйте загрузку файла с диска.';
-        alert(`Не удалось подтянуть справочник из облака:\n${err && err.message ? err.message : err}\n\nВы можете загрузить файл вручную через «Загрузить файл (.xlsx)».`);
+        console.error('Ошибка загрузки справочника:', err);
+        refDiagNote.textContent = 'Не удалось загрузить по ссылке. Проверьте URL или перетащите .xlsx файл вручную.';
+        alert(`Не удалось подтянуть справочник по ссылке:\n${err && err.message ? err.message : err}\n\nВы можете перетащить файл .xlsx прямо в карточку справочника.`);
       } finally {
         fetchCloudRefBtn.disabled = false;
         fetchCloudRefBtn.textContent = prevText;
@@ -1070,7 +1121,7 @@
       updateRefUI();
     });
 
-    // --- Cloud URL Modal Logic ---
+    // --- URL Modal Logic ---
     const urlModalBackdrop = document.getElementById('urlModalBackdrop');
     const cloudUrlInput = document.getElementById('cloudUrlInput');
 
@@ -1117,22 +1168,30 @@
 
     // --- Specification Upload ---
     const specDropzone = document.getElementById('specDropzone');
+    const specCard = document.getElementById('specCard');
     const specFileInput = document.getElementById('specFileInput');
     const specFileNameEl = document.getElementById('specFileName');
     const specBadge = document.getElementById('specBadge');
 
     specDropzone.addEventListener('click', () => specFileInput.click());
-    specDropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      specDropzone.classList.add('dragover');
+    [specDropzone, specCard].forEach((el) => {
+      el.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        specDropzone.classList.add('dragover');
+      });
+      el.addEventListener('dragleave', (e) => {
+        if (!el.contains(e.relatedTarget)) {
+          specDropzone.classList.remove('dragover');
+        }
+      });
+      el.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        specDropzone.classList.remove('dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) await handleSpecFile(file);
+      });
     });
-    specDropzone.addEventListener('dragleave', () => specDropzone.classList.remove('dragover'));
-    specDropzone.addEventListener('drop', async (e) => {
-      e.preventDefault();
-      specDropzone.classList.remove('dragover');
-      const file = e.dataTransfer.files[0];
-      if (file) await handleSpecFile(file);
-    });
+
     specFileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (file) await handleSpecFile(file);
