@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Проверка спецификаций по справочнику МДМ ↔ ФСБЦ</title>
+  <title>Проверка спецификаций МДМ ↔ ФСБЦ | by airatsaid</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <style>
     :root {
@@ -31,12 +31,12 @@
       --ok-bg: #f0fdf4;
       --ok-text: #166534;
       --ok-border: #bbf7d0;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
     }
 
     [data-theme="dark"] {
-      --bg: #0b1120;
+      --bg: #090e1a;
       --surface: #111827;
       --surface-2: #1e293b;
       --text: #f1f5f9;
@@ -60,7 +60,7 @@
       --ok-bg: rgba(22, 101, 52, 0.25);
       --ok-text: #86efac;
       --ok-border: rgba(74, 222, 128, 0.35);
-      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -75,7 +75,7 @@
     }
 
     .container {
-      max-width: 1480px;
+      max-width: 1500px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -86,17 +86,61 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 20px;
+      padding: 18px 22px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .header-title h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-    .header-title p { font-size: 12.5px; color: var(--muted); }
+    header::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #1b365d, #3b82f6);
+    }
+
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-title h1 {
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .author-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .header-title p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
 
     .header-controls {
       display: flex;
@@ -111,8 +155,8 @@
       gap: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 6px 11px;
+      border-radius: 9px;
       font-size: 13px;
     }
 
@@ -122,6 +166,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 13px;
+      font-weight: 600;
       outline: none;
     }
 
@@ -129,7 +174,7 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 13px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -152,7 +197,9 @@
       border-color: var(--primary);
     }
 
-    button.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
 
     button.btn-accent {
       background: var(--ok-bg);
@@ -160,12 +207,18 @@
       border-color: var(--ok-border);
     }
 
-    button.btn-accent:hover:not(:disabled) { filter: brightness(0.96); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.btn-accent:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(410px, 1fr));
       gap: 16px;
     }
 
@@ -185,20 +238,32 @@
       gap: 8px;
     }
 
-    .card-title { font-size: 14px; font-weight: 700; }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
 
     .badge {
       font-size: 12px;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--muted);
     }
 
-    .badge.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
 
     .ref-meta {
       font-size: 13px;
@@ -211,10 +276,32 @@
 
     .ref-meta strong { color: var(--text); }
 
+    .url-preview {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      word-break: break-all;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     .dropzone {
       border: 2px dashed var(--border);
       border-radius: 10px;
-      padding: 20px 16px;
+      padding: 24px 16px;
       text-align: center;
       background: var(--surface-2);
       cursor: pointer;
@@ -275,7 +362,7 @@
 
     .search-input {
       padding: 7px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
@@ -335,14 +422,107 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
     .muted { color: var(--muted); }
     .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13.5px; }
-    .diag-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .diag-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 0 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      padding: 20px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .modal-field input[type="url"],
+    .modal-field input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .modal-field input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="header-title">
-        <h1>Проверка спецификаций по справочнику МДМ ↔ ФСБЦ</h1>
+        <div class="title-row">
+          <h1>Проверка спецификаций по справочнику МДМ ↔ ФСБЦ</h1>
+          <span class="author-pill">by airatsaid</span>
+        </div>
         <p>Приоритет кода ФСБЦ (без префикса «ФСБЦ-»), мягкое сравнение атрибутов, учет сроков действия и выгрузка в Excel</p>
       </div>
       <div class="header-controls">
@@ -357,23 +537,29 @@
     </header>
 
     <div class="grid-2">
+      <!-- Reference Block -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">1. Справочник соответствий (отдельный файл)</span>
+          <span class="card-title">1. Справочник соответствий МДМ ↔ ФСБЦ</span>
           <span id="refBadge" class="badge warn">Не загружен</span>
         </div>
         <div class="ref-meta" id="refMeta">
-          <div>Загрузите файл справочника (<strong>Справочник соответствий ФГИС и МДМ.xlsx</strong>). Он сохранится в браузере (IndexedDB) и будет подхватываться автоматически.</div>
+          <div>Загрузите справочник вручную (<strong>.xlsx</strong>) или обновите из облака по ссылке. База сохраняется локально в браузере (IndexedDB).</div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <div class="url-preview">
+          <span id="activeCloudUrlDisplay" class="mono"></span>
+          <button id="openUrlModalBtn" style="padding:4px 9px; font-size:12px;">Изменить ссылку</button>
+        </div>
+        <div class="btn-row">
           <input type="file" id="refFileInput" accept=".xlsx,.xls" style="display:none;" />
-          <button id="uploadRefBtn">Загрузить / обновить справочник (.xlsx)</button>
-          <button id="autoFetchRefBtn" title="Попробовать загрузить spravochnik.xlsx из папки рядом с HTML">Подтянуть из папки</button>
+          <button id="uploadRefBtn" class="btn-primary">Загрузить файл (.xlsx)</button>
+          <button id="fetchCloudRefBtn">Обновить из облака</button>
           <button id="clearRefBtn" disabled>Очистить базу</button>
         </div>
         <div id="refDiagNote" class="diag-note"></div>
       </div>
 
+      <!-- Spec Block -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">2. Спецификация проекта для проверки</span>
@@ -387,6 +573,7 @@
       </div>
     </div>
 
+    <!-- KPI Summary -->
     <div class="card" id="summaryCard" style="display:none;">
       <div class="kpi-row">
         <div class="kpi">
@@ -412,6 +599,7 @@
       </div>
     </div>
 
+    <!-- Results Table -->
     <div class="card" id="resultsCard" style="display:none;">
       <div class="toolbar">
         <div class="filter-pills" id="filterPills">
@@ -442,11 +630,64 @@
         </table>
       </div>
     </div>
+
+    <footer>
+      Проверка спецификаций МДМ ↔ ФСБЦ &bull; Разработка: <strong>by airatsaid</strong>
+    </footer>
+  </div>
+
+  <!-- Modal: Edit Cloud Reference URL -->
+  <div class="modal-backdrop" id="urlModalBackdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="urlModalTitle">
+      <div class="modal-header">
+        <h2 id="urlModalTitle">Ссылка на файл справочника в облаке</h2>
+        <button id="closeUrlModalBtn" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-field">
+        <label for="cloudUrlInput">Публичная ссылка (Яндекс Диск или прямая ссылка на .xlsx)</label>
+        <input type="url" id="cloudUrlInput" placeholder="https://disk.360.yandex.ru/i/..." />
+      </div>
+      <p class="modal-hint">
+        Поддерживаются публичные ссылки Яндекс Диска (<code>disk.360.yandex.ru</code> / <code>disk.yandex.ru</code> / <code>yadi.sk</code>) и прямые ссылки на <code>.xlsx</code>. При перезаписи файла в облаке под тем же именем ссылка сохраняется.
+      </p>
+      <div class="modal-actions">
+        <button id="resetCloudUrlBtn">Сбросить по умолчанию</button>
+        <button id="saveCloudUrlBtn">Сохранить</button>
+        <button id="saveAndFetchUrlBtn" class="btn-primary">Сохранить и скачать</button>
+      </div>
+    </div>
   </div>
 
   <script>
+    // --- Constants ---
+    const DEFAULT_CLOUD_REF_URL = 'https://disk.360.yandex.ru/i/216_Zq3Vn8y2Sw';
+    const STORAGE_KEY_URL = 'fsbc_checker_cloud_url_v1';
+    const STORAGE_KEY_THEME = 'fsbc_checker_theme_v1';
+
+    function getCloudUrl() {
+      const saved = localStorage.getItem(STORAGE_KEY_URL);
+      return (saved && saved.trim()) ? saved.trim() : DEFAULT_CLOUD_REF_URL;
+    }
+
+    function setCloudUrl(url) {
+      const clean = (url || '').trim();
+      if (!clean || clean === DEFAULT_CLOUD_REF_URL) {
+        localStorage.removeItem(STORAGE_KEY_URL);
+      } else {
+        localStorage.setItem(STORAGE_KEY_URL, clean);
+      }
+      renderCloudUrlDisplay();
+    }
+
+    function renderCloudUrlDisplay() {
+      const el = document.getElementById('activeCloudUrlDisplay');
+      if (el) el.textContent = getCloudUrl();
+    }
+    renderCloudUrlDisplay();
+
+    // --- Theme Toggle ---
     const themeBtn = document.getElementById('themeBtn');
-    const savedTheme = localStorage.getItem('fsbc_checker_theme_final') || 'light';
+    const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
     themeBtn.textContent = savedTheme === 'dark' ? 'Светлая тема' : 'Темная тема';
 
@@ -454,10 +695,11 @@
       const curr = document.documentElement.getAttribute('data-theme');
       const next = curr === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('fsbc_checker_theme_final', next);
+      localStorage.setItem(STORAGE_KEY_THEME, next);
       themeBtn.textContent = next === 'dark' ? 'Светлая тема' : 'Темная тема';
     });
 
+    // --- Control Date (Local calendar date, no UTC shift) ---
     const dateInput = document.getElementById('controlDateInput');
     function getTodayLocalISO() {
       const d = new Date();
@@ -488,7 +730,8 @@
       return null;
     }
 
-    const DB_NAME = 'FsbcSpecCheckerDB_final';
+    // --- IndexedDB ---
+    const DB_NAME = 'FsbcSpecCheckerDB_airatsaid';
     const STORE_NAME = 'referenceStore';
 
     function openDB() {
@@ -534,6 +777,7 @@
       });
     }
 
+    // --- Normalizers ---
     function normMdm(val) {
       if (val === null || val === undefined || val === '') return null;
       let s = String(val).trim();
@@ -600,6 +844,7 @@
       return Number.isFinite(n) ? n : null;
     }
 
+    // --- State ---
     let referenceData = null;
     let lastSpecRows = null;
     let lastSpecFileName = '';
@@ -615,7 +860,7 @@
     const refDiagNote = document.getElementById('refDiagNote');
     const clearRefBtn = document.getElementById('clearRefBtn');
     const uploadRefBtn = document.getElementById('uploadRefBtn');
-    const autoFetchRefBtn = document.getElementById('autoFetchRefBtn');
+    const fetchCloudRefBtn = document.getElementById('fetchCloudRefBtn');
     const refFileInput = document.getElementById('refFileInput');
 
     function getActiveRefRows(controlDate) {
@@ -631,7 +876,7 @@
       if (!referenceData || !referenceData.rows || !referenceData.rows.length) {
         refBadge.textContent = 'Не загружен';
         refBadge.className = 'badge warn';
-        refMeta.innerHTML = '<div>Загрузите файл справочника (<strong>Справочник соответствий ФГИС и МДМ.xlsx</strong>). Он сохранится в браузере (IndexedDB) и будет подхватываться автоматически.</div>';
+        refMeta.innerHTML = '<div>Загрузите справочник вручную (<strong>.xlsx</strong>) или обновите из облака по ссылке. База сохраняется локально в браузере (IndexedDB).</div>';
         refDiagNote.textContent = '';
         clearRefBtn.disabled = true;
         return;
@@ -641,7 +886,7 @@
       refBadge.textContent = 'Загружен';
       refBadge.className = 'badge ok';
       refMeta.innerHTML = `
-        <div>Файл: <strong>${escapeHtml(referenceData.fileName)}</strong></div>
+        <div>Источник: <strong>${escapeHtml(referenceData.fileName)}</strong></div>
         <div>Всего записей: <strong>${referenceData.rows.length}</strong> | Действующих на ${controlDate}: <strong>${activeCount}</strong> (обновлено: ${escapeHtml(referenceData.uploadedAt)})</div>
       `;
       refDiagNote.textContent = activeCount === 0
@@ -754,39 +999,66 @@
       refFileInput.value = '';
     });
 
-    async function tryAutoFetchReference(silent = false) {
+    // --- Fetch Reference from Cloud (Yandex Disk API / Direct Link) ---
+    async function fetchReferenceFromCloud() {
+      const targetUrl = getCloudUrl();
+      if (!targetUrl) {
+        alert('Ссылка на файл не задана.');
+        return;
+      }
+
       if (window.location.protocol === 'file:') {
-        if (!silent) {
-          alert('Страница открыта локально с диска (file://) — браузер блокирует авточтение соседних файлов по политике безопасности. Выберите справочник вручную через кнопку «Загрузить / обновить справочник (.xlsx)».');
-        }
-        return false;
+        alert('Страница открыта напрямую с диска (file://) — браузер может блокировать сетевые запросы по политике CORS. Если загрузка не пройдет, откройте страницу через локальный сервер или загрузите .xlsx вручную.');
       }
-      const candidateNames = [
-        'spravochnik.xlsx',
-        'Справочник соответствий ФГИС и МДМ.xlsx',
-        'Справочник соответствий ФГИС и МДМ (2).xlsx',
-        'Справочник соответствий ФГИС и МДМ (3).xlsx'
-      ];
-      for (const name of candidateNames) {
-        try {
-          const resp = await fetch(encodeURI(name), { cache: 'no-store' });
-          if (resp.ok) {
-            const buf = await resp.arrayBuffer();
-            const ok = await loadReferenceFromArrayBuffer(buf, name);
-            if (ok) {
-              if (!silent) alert(`Справочник «${name}» успешно подтянут из папки.`);
-              return true;
-            }
+
+      const prevText = fetchCloudRefBtn.textContent;
+      fetchCloudRefBtn.disabled = true;
+      fetchCloudRefBtn.textContent = 'Загрузка из облака...';
+      refDiagNote.textContent = 'Запрос файла из облака...';
+
+      try {
+        let downloadUrl = targetUrl;
+        let labelName = 'Справочник из облака';
+
+        const isYandex = /disk\.(360\.)?yandex\.(ru|com)|yadi\.sk/i.test(targetUrl);
+        if (isYandex) {
+          const apiUrl = `https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=${encodeURIComponent(targetUrl)}&_ts=${Date.now()}`;
+          const metaResp = await fetch(apiUrl, { cache: 'no-store' });
+          if (!metaResp.ok) {
+            throw new Error(`API Яндекс Диска вернуло статус ${metaResp.status}`);
           }
-        } catch (err) {}
+          const metaJson = await metaResp.json();
+          if (!metaJson || !metaJson.href) {
+            throw new Error('Не удалось получить прямую ссылку на скачивание от Яндекс Диска.');
+          }
+          downloadUrl = metaJson.href;
+          labelName = `Яндекс Диск (${targetUrl})`;
+        } else {
+          const sep = targetUrl.includes('?') ? '&' : '?';
+          downloadUrl = `${targetUrl}${sep}_ts=${Date.now()}`;
+          labelName = targetUrl;
+        }
+
+        const fileResp = await fetch(downloadUrl, { cache: 'no-store' });
+        if (!fileResp.ok) {
+          throw new Error(`Ошибка скачивания файла: HTTP ${fileResp.status}`);
+        }
+        const buf = await fileResp.arrayBuffer();
+        const ok = await loadReferenceFromArrayBuffer(buf, labelName);
+        if (ok) {
+          refDiagNote.textContent = 'Справочник успешно обновлен из облака и сохранен в браузере.';
+        }
+      } catch (err) {
+        console.error('Ошибка загрузки справочника из облака:', err);
+        refDiagNote.textContent = 'Не удалось загрузить из облака (возможна блокировка CORS браузером или недоступность ссылки). Используйте загрузку файла с диска.';
+        alert(`Не удалось подтянуть справочник из облака:\n${err && err.message ? err.message : err}\n\nВы можете загрузить файл вручную через «Загрузить файл (.xlsx)».`);
+      } finally {
+        fetchCloudRefBtn.disabled = false;
+        fetchCloudRefBtn.textContent = prevText;
       }
-      if (!silent) {
-        alert('Файл справочника рядом с HTML не найден. Используйте кнопку «Загрузить / обновить справочник (.xlsx)».');
-      }
-      return false;
     }
 
-    autoFetchRefBtn.addEventListener('click', () => tryAutoFetchReference(false));
+    fetchCloudRefBtn.addEventListener('click', fetchReferenceFromCloud);
 
     clearRefBtn.addEventListener('click', async () => {
       try {
@@ -798,6 +1070,52 @@
       updateRefUI();
     });
 
+    // --- Cloud URL Modal Logic ---
+    const urlModalBackdrop = document.getElementById('urlModalBackdrop');
+    const cloudUrlInput = document.getElementById('cloudUrlInput');
+
+    function openUrlModal() {
+      cloudUrlInput.value = getCloudUrl();
+      urlModalBackdrop.classList.add('open');
+      cloudUrlInput.focus();
+    }
+
+    function closeUrlModal() {
+      urlModalBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('openUrlModalBtn').addEventListener('click', openUrlModal);
+    document.getElementById('closeUrlModalBtn').addEventListener('click', closeUrlModal);
+    urlModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === urlModalBackdrop) closeUrlModal();
+    });
+
+    document.getElementById('resetCloudUrlBtn').addEventListener('click', () => {
+      cloudUrlInput.value = DEFAULT_CLOUD_REF_URL;
+    });
+
+    document.getElementById('saveCloudUrlBtn').addEventListener('click', () => {
+      const val = cloudUrlInput.value.trim();
+      if (!val) {
+        alert('Укажите ссылку или нажмите «Сбросить по умолчанию».');
+        return;
+      }
+      setCloudUrl(val);
+      closeUrlModal();
+    });
+
+    document.getElementById('saveAndFetchUrlBtn').addEventListener('click', async () => {
+      const val = cloudUrlInput.value.trim();
+      if (!val) {
+        alert('Укажите ссылку или нажмите «Сбросить по умолчанию».');
+        return;
+      }
+      setCloudUrl(val);
+      closeUrlModal();
+      await fetchReferenceFromCloud();
+    });
+
+    // --- Specification Upload ---
     const specDropzone = document.getElementById('specDropzone');
     const specFileInput = document.getElementById('specFileInput');
     const specFileNameEl = document.getElementById('specFileName');
@@ -833,7 +1151,7 @@
 
     async function handleSpecFile(file) {
       if (!referenceData || !referenceData.rows || !referenceData.rows.length) {
-        alert('Сначала загрузите файл справочника соответствий МДМ ↔ ФСБЦ.');
+        alert('Сначала загрузите справочник соответствий МДМ ↔ ФСБЦ.');
         return;
       }
       const buf = await file.arrayBuffer();
@@ -914,6 +1232,7 @@
       if (lastSpecRows) runCheck();
     });
 
+    // --- Validation Core ---
     function runCheck() {
       if (!lastSpecRows || !referenceData) return;
       const controlDate = dateInput.value || getTodayLocalISO();
@@ -1167,6 +1486,7 @@
       renderTable();
     });
 
+    // --- Excel Styled Exports ---
     const STYLE_HEADER = {
       font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
       fill: { fgColor: { rgb: '1B365D' } },
@@ -1233,6 +1553,7 @@
 
       const sumHeaders = ['Показатель / Группа изменений', 'Значение / Кол-во'];
       const sumRows = [
+        ['Инструмент', 'Проверка спецификаций МДМ ↔ ФСБЦ (by airatsaid)'],
         ['Спецификация', lastSpecFileName],
         ['Справочник соответствий', referenceData ? referenceData.fileName : '-'],
         ['Контрольная дата проверки', dateInput.value],
@@ -1240,8 +1561,8 @@
         ['Всего выявлено отклонений', currentIssues.length],
         ...groupOrder.map(g => [g.label, currentIssues.filter(x => x.group === g.key).length])
       ];
-      const sumKeys = [null, null, null, null, null, ...groupOrder.map(g => g.key)];
-      const wsSum = buildStyledSheet(sumHeaders, sumRows, [46, 36], sumKeys);
+      const sumKeys = [null, null, null, null, null, null, ...groupOrder.map(g => g.key)];
+      const wsSum = buildStyledSheet(sumHeaders, sumRows, [46, 42], sumKeys);
       XLSX.utils.book_append_sheet(wb, wsSum, 'Сводка');
 
       const detailHeaders = [
@@ -1294,7 +1615,7 @@
       const matrix = lastSpecRawMatrix.map(row => Array.isArray(row) ? [...row] : []);
       const headerRow = matrix[lastSpecHeaderRowIdx] || [];
       const commentColIdx = headerRow.length;
-      headerRow[commentColIdx] = 'Результат проверки ФСБЦ (авто)';
+      headerRow[commentColIdx] = 'Результат проверки ФСБЦ (by airatsaid)';
 
       const issueByRawRow = new Map();
       for (const iss of currentIssues) issueByRawRow.set(iss.rawRowIdx, iss);
@@ -1340,17 +1661,16 @@
       XLSX.writeFile(wb, `СО_с_подсветкой_${baseName}.xlsx`);
     });
 
+    // --- Init (Load from IndexedDB without background file:// fetch) ---
     (async () => {
       try {
         const stored = await loadRefFromDB();
         if (stored && stored.rows && stored.rows.length) {
           referenceData = stored;
           updateRefUI();
-        } else {
-          await tryAutoFetchReference(true);
         }
       } catch (err) {
-        console.warn('Init storage/fetch warning:', err);
+        console.warn('Init storage warning:', err);
       }
     })();
   </script>
